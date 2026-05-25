@@ -155,6 +155,7 @@ body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, sa
   <button class="airport-btn" data-airport="BSL" onclick="filterAirport(this, 'BSL')">✈ BSL Basel</button>
   <button class="airport-btn" data-airport="STR" onclick="filterAirport(this, 'STR')">✈ STR Stuttgart</button>
   <button class="airport-btn" data-airport="FMM" onclick="filterAirport(this, 'FMM')">✈ FMM Memmingen</button>
+  <button class="airport-btn" data-airport="MUC" onclick="filterAirport(this, 'MUC')">✈ MUC München</button>
   <div class="sort-controls">
     <span style="font-size:0.75rem;color:var(--muted);">Sortierung:</span>
     <button class="sort-btn active" onclick="sortTable('savings', this)">% Ersparnis</button>
@@ -184,16 +185,16 @@ body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, sa
       <div class="section-title">💡 Buchungs-Hinweise</div>
       <div class="chart-wrap" style="height:calc(100% - 28px)">
         <div style="font-size:0.8rem;line-height:1.7;color:var(--text);">
-          <p style="margin-bottom:10px"><strong>⏰ Jetzt buchen für April 2027?</strong><br>
-          Airlines öffnen Buchungen ca. 11–12 Monate im Voraus. Viele April-2027-Flüge sind gerade erst buchbar – <em>günstige Kontingente füllen sich jetzt!</em></p>
+          <p style="margin-bottom:10px"><strong>🔥 Heutige Top-Empfehlung (25.05.2026):</strong><br>
+          <strong>BSL → Kapstadt (Condor)</strong> ist das grösste Schnäppchen: ab €319.99 Hinflug → RT ~CHF 610/Person, Ersparnis <em>−39%</em> vs. Normalpreis. <strong>STR → Mexiko City</strong> folgt direkt: Kiwi.com ab $408, RT ~CHF 545/Person, <em>−36%</em>.</p>
+          <p style="margin-bottom:10px"><strong>⏰ Buchungsfenster:</strong><br>
+          April 2027 ist jetzt buchbar (11 Monate im Voraus). Condor-Direktflug ZRH→CPT und BSL/FRA→CPT hat aktuell gute Kontingente – <em>günstige Sitze füllen sich ab Herbst 2026!</em></p>
           <p style="margin-bottom:10px"><strong>📉 Wie wird verglichen?</strong><br>
-          «Normalpreis» = Durchschnitt April 2025/2026 auf derselben Route. Quellen: Skyscanner, Momondo, Condor, SWISS.</p>
-          <p style="margin-bottom:10px"><strong>🏆 Empfehlung:</strong><br>
-          Mexiko City liegt <strong>komfortabel im Budget</strong> und hat den besten Deal-Score. Kapstadt via Condor (Direktflug!) ebenfalls stark.</p>
+          «Normalpreis» = Durchschnitt April 2025/2026 auf derselben Route. Quellen: Skyscanner, Condor, Kiwi.com, Expedia, KAYAK (Stand heute).</p>
           <p style="margin-bottom:10px"><strong>🔔 Preisalarm setzen:</strong><br>
           <a href="https://www.google.com/travel/flights" target="_blank">Google Flights</a> · <a href="https://www.skyscanner.ch" target="_blank">Skyscanner</a> · <a href="https://www.kayak.ch" target="_blank">KAYAK</a></p>
           <p><strong>👶 Familienrabatte:</strong><br>
-          Kinder 2–11 J.: oft 25–33% günstiger. 12–17 J.: Jugendbis Erwachsenentarif je nach Airline.</p>
+          Kinder 2–11 J.: oft 25–33% günstiger. 12–17 J.: Jugend- bis Erwachsenentarif je nach Airline.</p>
         </div>
       </div>
     </div>
@@ -222,7 +223,7 @@ body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, sa
   </div>
 
   <div class="disclaimer" style="margin-top:14px">
-    <strong>⚠️ Hinweis:</strong> Alle Preise sind Richtwerte basierend auf täglicher Webrecherche (Skyscanner, Condor, Lufthansa, SWISS u.a.). Preise gelten pro Person, Economy-Klasse, Hin- und Rückflug. Endpreise können je nach Buchungsdatum, Airline und Sitzplatzverfügbarkeit abweichen. Familientarife und Kindererrmässigungen nicht eingerechnet. Immer direkt auf der Buchungsplattform prüfen. Dieses Dashboard wird täglich um 07:00 Uhr aktualisiert.
+    <strong>⚠️ Hinweis (Stand: 25.05.2026):</strong> Preisrecherche heute via Skyscanner, Condor, Kiwi.com, Expedia, KAYAK & SWOODOO. Preise gelten pro Person, Economy-Klasse, Hin- und Rückflug. Endpreise können je nach Buchungsdatum, Airline und Sitzplatzverfügbarkeit abweichen. Familientarife und Kinderermässigungen nicht eingerechnet – Kinder 2–11 J. oft 25–33% günstiger. Immer direkt auf der Buchungsplattform prüfen. Dieses Dashboard wird täglich um 07:00 Uhr aktualisiert.
   </div>
 </div>
 
@@ -243,20 +244,22 @@ body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, sa
 
 <script>
 // ─── DATA ────────────────────────────────────────────────────────────────────
+// Letzte Preisrecherche: 25.05.2026 – Quellen: Skyscanner, Condor, Kiwi, Expedia, KAYAK, SWOODOO
 const flights = [
+  // ── ZRH – Zürich ───────────────────────────────────────────────────────────
   {
     id: 1,
     dest: "Mexiko City",
     country: "Mexiko",
     flag: "🇲🇽",
     airport: "MEX",
-    current: 600, normal: 900,
-    airline: "Condor / KLM",
+    current: 590, normal: 900,
+    airline: "Condor / Air France",
     flightTime: "~13h",
     highlights: ["Maya-Kultur", "Teotihuacán", "Gastronomie", "UNESCO"],
     depAirport: "ZRH",
-    note: "April = günstigster Monat!",
-    url: "https://www.skyscanner.ch/routen/zrh/mex/zurich-nach-mexiko-stadt.html"
+    note: "Condor ab CHF 449.95 Hinflug – April günstigster Monat!",
+    url: "https://www.skyscanner.ch/routen/zrh/mex/zurich-nach-mexico-city-juarez-international.html"
   },
   {
     id: 2,
@@ -269,7 +272,7 @@ const flights = [
     flightTime: "~14h",
     highlights: ["Machu Picchu", "Inka-Kultur", "Amazonas", "Gastronomie"],
     depAirport: "ZRH",
-    note: "April = perfektes Wetter",
+    note: "April = perfektes Wetter in Peru (Trockenzeit beginnt)",
     url: "https://www.skyscanner.ch/routen/zrh/lim/zurich-nach-lima.html"
   },
   {
@@ -278,12 +281,12 @@ const flights = [
     country: "Südafrika",
     flag: "🇿🇦",
     airport: "CPT",
-    current: 750, normal: 1000,
-    airline: "Condor (Direktflug!)",
+    current: 730, normal: 1000,
+    airline: "Condor Direktflug ZRH→CPT",
     flightTime: "~11h",
-    highlights: ["Tafelberg", "Safari", "Kap", "Kultur & Nature"],
+    highlights: ["Tafelberg", "Safari", "Kap", "Kultur & Natur"],
     depAirport: "ZRH",
-    note: "Condor fliegt direkt ab ZRH",
+    note: "Condor Direktflug – aktuell ab CHF 179.95* Hinflug",
     url: "https://www.condor.com/ch/fluege/suedafrika/kapstadt/von-zuerich/"
   },
   {
@@ -297,8 +300,8 @@ const flights = [
     flightTime: "~14h",
     highlights: ["Kirschblüte", "Technologie", "Tempel", "Sicherheit"],
     depAirport: "ZRH",
-    note: "April = Hochsaison Kirschblüte",
-    url: "https://www.skyscanner.ch/routen/zrh/tyoa/zurich-nach-tokio.html"
+    note: "April = Hochsaison Kirschblüte → über Familienbudget",
+    url: "https://www.google.com/travel/flights/flights-from-zurich-to-tokyo.html"
   },
   {
     id: 5,
@@ -306,27 +309,27 @@ const flights = [
     country: "Kolumbien",
     flag: "🇨🇴",
     airport: "BOG",
-    current: 700, normal: 850,
+    current: 695, normal: 850,
     airline: "Air France / Iberia",
     flightTime: "~13h",
     highlights: ["Kolonialstadt", "Kaffeeregion", "Karibikküste", "Biodiversität"],
     depAirport: "ZRH",
-    note: "Geheimtipp Südamerika",
+    note: "Geheimtipp Südamerika – stabile Preislage",
     url: "https://www.google.com/travel/flights/flights-from-zurich-to-bogota.html?gl=CH&hl=de"
   },
   {
     id: 6,
-    dest: "Ho-Chi-Minh / Hanoi",
+    dest: "Hanoi / Ho-Chi-Minh",
     country: "Vietnam",
     flag: "🇻🇳",
-    airport: "SGN",
-    current: 800, normal: 950,
-    airline: "Thai Airways / Emirates",
+    airport: "HAN",
+    current: 755, normal: 950,
+    airline: "Turkish Airlines / Vietnam Airlines",
     flightTime: "~12h",
-    highlights: ["Geschichte", "Ha Long Bucht", "Küche", "Günstiges Preisniveau"],
+    highlights: ["Geschichte", "Ha Long Bucht", "Küche", "Günstiges Preisniveau vor Ort"],
     depAirport: "ZRH",
-    note: "Günstigstes Preisniveau vor Ort",
-    url: "https://www.skyscanner.ch/routen/zrh/sgn/zurich-nach-ho-chi-minh-stadt.html"
+    note: "TK ab ~CHF 755 RT – April perfekte Reisezeit Nordvietnam",
+    url: "https://www.skyscanner.com/routes/zrh/han/zurich-to-hanoi.html"
   },
   {
     id: 7,
@@ -334,44 +337,103 @@ const flights = [
     country: "Jordanien",
     flag: "🇯🇴",
     airport: "AMM",
-    current: 550, normal: 650,
-    airline: "SWISS / Royal Jordanian",
+    current: 535, normal: 650,
+    airline: "Austrian Airlines / Lufthansa",
     flightTime: "~4.5h",
     highlights: ["Petra", "Wadi Rum", "Totes Meer", "Kulturgeschichte"],
     depAirport: "ZRH",
-    note: "Kürzester Flug, viel Geschichte",
+    note: "Austrian ab CHF 534 RT – kürzester Flug, maximaler Kulturwert!",
     url: "https://www.skyscanner.ch/routen/zrh/amm/zurich-nach-amman.html"
   },
+  // ── BSL – Basel ────────────────────────────────────────────────────────────
   {
     id: 8,
-    dest: "Mexiko City",
-    country: "Mexiko",
-    flag: "🇲🇽",
-    airport: "MEX",
-    current: 580, normal: 900,
-    airline: "Condor / Lufthansa",
-    flightTime: "~13h+",
-    highlights: ["Maya-Kultur", "Teotihuacán", "Gastronomie", "UNESCO"],
-    depAirport: "BSL",
-    note: "Oft günstiger als ZRH via FRA",
-    url: "https://www.skyscanner.ch/routen/bsl/mex/basel-nach-mexiko-stadt.html"
-  },
-  {
-    id: 9,
     dest: "Kapstadt",
     country: "Südafrika",
     flag: "🇿🇦",
     airport: "CPT",
-    current: 730, normal: 1000,
-    airline: "Condor (via FRA)",
+    current: 610, normal: 1000,
+    airline: "Condor via FRA (ab €319.99*)",
     flightTime: "~12h",
     highlights: ["Tafelberg", "Safari", "Kap", "Diversity"],
+    depAirport: "BSL",
+    note: "🔥 Condor BSL/FRA→CPT: ab €319 Hinflug – bestes Preis-Leistungs-Verhältnis!",
+    url: "https://www.condor.com/de/fluege/suedafrika/kapstadt/von-basel/"
+  },
+  {
+    id: 9,
+    dest: "Mexiko City",
+    country: "Mexiko",
+    flag: "🇲🇽",
+    airport: "MEX",
+    current: 565, normal: 900,
+    airline: "Condor / Lufthansa via FRA",
+    flightTime: "~13h+",
+    highlights: ["Maya-Kultur", "Teotihuacán", "Gastronomie", "UNESCO"],
+    depAirport: "BSL",
+    note: "Oft günstiger als ZRH – Kiwi.com ab $625 RT",
+    url: "https://www.kiwi.com/en/cheap-flights/basel-switzerland/mexico-city-mexico/"
+  },
+  // ── STR – Stuttgart ─────────────────────────────────────────────────────────
+  {
+    id: 10,
+    dest: "Mexiko City",
+    country: "Mexiko",
+    flag: "🇲🇽",
+    airport: "MEX",
+    current: 545, normal: 850,
+    airline: "Eurowings / Lufthansa via FRA",
+    flightTime: "~14h",
+    highlights: ["Maya-Kultur", "Teotihuacán", "Gastronomie", "UNESCO"],
     depAirport: "STR",
-    note: "Anreise STR bequem per Bahn/Auto",
+    note: "🔥 Günstigste MEX-Option! Kiwi ab $408 – Expedia RT ab $500",
+    url: "https://www.kiwi.com/en/cheap-flights/stuttgart-germany/mexico-city-mexico/"
+  },
+  {
+    id: 11,
+    dest: "Kapstadt",
+    country: "Südafrika",
+    flag: "🇿🇦",
+    airport: "CPT",
+    current: 695, normal: 1000,
+    airline: "Condor via FRA",
+    flightTime: "~12h",
+    highlights: ["Tafelberg", "Safari", "Kap", "Natur"],
+    depAirport: "STR",
+    note: "Anreise STR bequem per Bahn/Auto (1.5h ab St.Gallen)",
     url: "https://www.skyscanner.ch/routen/str/cpt/stuttgart-nach-kapstadt.html"
   },
   {
-    id: 10,
+    id: 12,
+    dest: "Amman / Petra",
+    country: "Jordanien",
+    flag: "🇯🇴",
+    airport: "AMM",
+    current: 480, normal: 650,
+    airline: "Pegasus / Turkish Airlines",
+    flightTime: "~5h",
+    highlights: ["Petra", "Wadi Rum", "Totes Meer", "Kulturgeschichte"],
+    depAirport: "STR",
+    note: "SWOODOO ab €175 – Pegasus/TK bieten günstige STR-Routen",
+    url: "https://www.swoodoo.com/de/flug/Deutschland-DE0/Amman-Queen-Alia-AMM"
+  },
+  // ── FMM – Memmingen ─────────────────────────────────────────────────────────
+  {
+    id: 13,
+    dest: "Mexiko City",
+    country: "Mexiko",
+    flag: "🇲🇽",
+    airport: "MEX",
+    current: 650, normal: 900,
+    airline: "Ryanair FMM + Condor via FRA",
+    flightTime: "~14h+",
+    highlights: ["Maya-Kultur", "Teotihuacán", "Gastronomie", "UNESCO"],
+    depAirport: "FMM",
+    note: "Kiwi ab $717 – Ryanair FMM→FRA + Condor weiter MEX",
+    url: "https://www.kiwi.com/en/cheap-flights/memmingen-germany/mexico-city-mexico/"
+  },
+  {
+    id: 14,
     dest: "Tokyo / Kyoto",
     country: "Japan",
     flag: "🇯🇵",
@@ -381,7 +443,7 @@ const flights = [
     flightTime: "~14h",
     highlights: ["Kirschblüte", "Technologie", "Tempel", "Sicherheit"],
     depAirport: "FMM",
-    note: "Ryanair FMM → MUC + LH ab MUC",
+    note: "Ryanair FMM→MUC + LH ab MUC nach NRT – über Budget",
     url: "https://www.skyscanner.ch/routen/fmm/tyoa/memmingen-nach-tokio.html"
   }
 ];
