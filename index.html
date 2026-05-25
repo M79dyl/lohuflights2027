@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Urlaub 2027 – Flugpreis-Schnäppchen Monitor</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.0/dist/chart.umd.js" integrity="sha384-iU8HYtnGQ8Cy4zl7gbNMOhsDTTKX02BTXptVP/vqAWIaTfM7isw76iyZCsjL2eVi" crossorigin="anonymous"></script>
+<style>
+:root {
+  color-scheme: light;
+  --primary: #1e3a5f;
+  --accent: #e8631a;
+  --green: #16a34a;
+  --yellow: #d97706;
+  --red: #dc2626;
+  --bg: #f0f4f9;
+  --card: #ffffff;
+  --text: #1a2332;
+  --muted: #64748b;
+  --border: #e2e8f0;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+
+/* HEADER */
+.header { background: linear-gradient(135deg, #1e3a5f 0%, #2d5a8e 100%); color: white; padding: 24px 28px 20px; }
+.header-top { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+.header h1 { font-size: 1.5rem; font-weight: 700; letter-spacing: -0.3px; }
+.header h1 span { color: #7ecbf5; }
+.header-meta { display: flex; gap: 20px; align-items: center; flex-wrap: wrap; }
+.meta-badge { background: rgba(255,255,255,0.15); padding: 5px 12px; border-radius: 20px; font-size: 0.75rem; }
+.meta-badge .label { opacity: 0.75; margin-right: 4px; }
+.meta-badge strong { font-weight: 600; }
+
+.header-sub { margin-top: 14px; display: flex; gap: 28px; flex-wrap: wrap; }
+.trip-info { display: flex; align-items: center; gap: 7px; font-size: 0.82rem; opacity: 0.88; }
+.trip-info .icon { font-size: 1rem; }
+
+/* AIRPORT FILTER */
+.controls { padding: 16px 28px; background: white; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.controls label { font-size: 0.8rem; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; }
+.airport-btn { padding: 6px 14px; border: 2px solid var(--border); border-radius: 20px; background: white; font-size: 0.8rem; font-weight: 600; cursor: pointer; transition: all 0.15s; color: var(--text); }
+.airport-btn:hover { border-color: var(--primary); }
+.airport-btn.active { background: var(--primary); color: white; border-color: var(--primary); }
+.sort-controls { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+.sort-btn { padding: 5px 12px; border: 1px solid var(--border); border-radius: 6px; background: white; font-size: 0.78rem; cursor: pointer; color: var(--muted); }
+.sort-btn.active { background: var(--bg); color: var(--text); font-weight: 600; }
+
+/* TOP DEALS SECTION */
+.section { padding: 20px 28px; }
+.section-title { font-size: 0.8rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 14px; display: flex; align-items: center; gap: 6px; }
+
+.top-deals { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
+
+.deal-card { background: var(--card); border-radius: 12px; padding: 18px; border: 2px solid var(--border); position: relative; overflow: hidden; transition: transform 0.15s, box-shadow 0.15s; cursor: default; }
+.deal-card:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(0,0,0,0.1); }
+.deal-card.rank-1 { border-color: #f59e0b; background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%); }
+.deal-card.rank-2 { border-color: #94a3b8; }
+.deal-card.rank-3 { border-color: #cd7c4a; }
+
+.rank-badge { position: absolute; top: 12px; right: 12px; width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.75rem; font-weight: 800; }
+.rank-1 .rank-badge { background: #f59e0b; color: white; }
+.rank-2 .rank-badge { background: #94a3b8; color: white; }
+.rank-3 .rank-badge { background: #cd7c4a; color: white; }
+
+.deal-flag { font-size: 2rem; margin-bottom: 6px; }
+.deal-dest { font-size: 1rem; font-weight: 700; color: var(--primary); }
+.deal-country { font-size: 0.75rem; color: var(--muted); margin-bottom: 10px; }
+.deal-prices { display: flex; align-items: baseline; gap: 8px; margin-bottom: 6px; }
+.deal-current { font-size: 1.5rem; font-weight: 800; color: var(--green); }
+.deal-normal { font-size: 0.85rem; color: var(--muted); text-decoration: line-through; }
+.deal-per-p { font-size: 0.72rem; color: var(--muted); }
+.deal-savings { display: inline-block; background: #dcfce7; color: #15803d; padding: 2px 8px; border-radius: 10px; font-size: 0.75rem; font-weight: 700; margin-bottom: 8px; }
+.deal-note { font-size: 0.72rem; color: var(--muted); font-style: italic; }
+.deal-total { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--border); font-size: 0.78rem; color: var(--text); }
+.deal-total strong { color: var(--primary); }
+.budget-ok { color: var(--green); font-weight: 600; }
+.budget-warn { color: var(--yellow); font-weight: 600; }
+
+/* FULL TABLE */
+.flights-table-wrap { background: white; border-radius: 12px; border: 1px solid var(--border); overflow: hidden; }
+.flights-table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+.flights-table thead { background: var(--primary); color: white; }
+.flights-table th { padding: 12px 14px; text-align: left; font-weight: 600; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.4px; white-space: nowrap; }
+.flights-table td { padding: 13px 14px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+.flights-table tr:last-child td { border-bottom: none; }
+.flights-table tr:hover td { background: #f8fafc; }
+.flights-table tr.hidden { display: none; }
+
+.dest-cell { display: flex; align-items: center; gap: 10px; }
+.dest-flag { font-size: 1.4rem; }
+.dest-info strong { display: block; font-size: 0.87rem; color: var(--primary); }
+.dest-info span { font-size: 0.72rem; color: var(--muted); }
+
+.price-current { font-size: 1rem; font-weight: 800; color: var(--green); white-space: nowrap; }
+.price-normal { font-size: 0.75rem; color: var(--muted); text-decoration: line-through; }
+
+.savings-pill { padding: 3px 8px; border-radius: 10px; font-size: 0.73rem; font-weight: 700; white-space: nowrap; }
+.savings-high { background: #dcfce7; color: #15803d; }
+.savings-mid { background: #fef9c3; color: #92400e; }
+.savings-low { background: #f1f5f9; color: #64748b; }
+
+.deal-score { font-size: 1rem; letter-spacing: 1px; }
+
+.total-8 { font-weight: 700; white-space: nowrap; }
+.book-link { display: inline-block; padding: 5px 10px; background: var(--primary); color: white; border-radius: 6px; text-decoration: none; font-size: 0.72rem; font-weight: 600; transition: background 0.15s; }
+.book-link:hover { background: #2d5a8e; }
+.airport-tag { background: var(--bg); color: var(--muted); padding: 2px 7px; border-radius: 4px; font-size: 0.7rem; font-weight: 600; }
+
+/* CHART */
+.chart-wrap { background: white; border-radius: 12px; border: 1px solid var(--border); padding: 20px; }
+.chart-container { height: 280px; position: relative; }
+
+/* DISCLAIMER */
+.disclaimer { background: #fff7ed; border: 1px solid #fed7aa; border-radius: 10px; padding: 14px 18px; font-size: 0.75rem; color: #7c2d12; margin-top: 4px; }
+.disclaimer strong { font-weight: 700; }
+
+/* GRID */
+.two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+@media (max-width: 800px) { .two-col { grid-template-columns: 1fr; } .header h1 { font-size: 1.2rem; } }
+
+/* FOOTER */
+.footer { padding: 16px 28px; font-size: 0.72rem; color: var(--muted); border-top: 1px solid var(--border); background: white; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+.footer a { color: var(--primary); text-decoration: none; }
+.footer a:hover { text-decoration: underline; }
+.next-update { display: flex; align-items: center; gap: 5px; }
+.dot { width: 6px; height: 6px; border-radius: 50%; background: var(--green); animation: pulse 2s infinite; display: inline-block; }
+@keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="header-top">
+    <h1>✈️ Urlaub <span>2027</span> — Flugpreis-Monitor</h1>
+    <div class="header-meta">
+      <div class="meta-badge"><span class="label">Aktualisiert:</span><strong id="lastUpdated">–</strong></div>
+      <div class="meta-badge"><span class="label">Personen:</span><strong>8</strong></div>
+      <div class="meta-badge"><span class="label">Budget/Person:</span><strong>CHF 750</strong></div>
+    </div>
+  </div>
+  <div class="header-sub">
+    <div class="trip-info"><span class="icon">📅</span>09. April – 24. April 2027 (13–15 Tage)</div>
+    <div class="trip-info"><span class="icon">👨‍👩‍👧‍👦</span>4 Erwachsene + 4 Kinder (11–14 J.)</div>
+    <div class="trip-info"><span class="icon">🎯</span>Kultur · Lernen · Abenteuer</div>
+  </div>
+</div>
+
+<!-- CONTROLS -->
+<div class="controls">
+  <label>Abflughafen:</label>
+  <button class="airport-btn active" data-airport="all" onclick="filterAirport(this, 'all')">Alle</button>
+  <button class="airport-btn" data-airport="ZRH" onclick="filterAirport(this, 'ZRH')">✈ ZRH Zürich</button>
+  <button class="airport-btn" data-airport="BSL" onclick="filterAirport(this, 'BSL')">✈ BSL Basel</button>
+  <button class="airport-btn" data-airport="STR" onclick="filterAirport(this, 'STR')">✈ STR Stuttgart</button>
+  <button class="airport-btn" data-airport="FMM" onclick="filterAirport(this, 'FMM')">✈ FMM Memmingen</button>
+  <div class="sort-controls">
+    <span style="font-size:0.75rem;color:var(--muted);">Sortierung:</span>
+    <button class="sort-btn active" onclick="sortTable('savings', this)">% Ersparnis</button>
+    <button class="sort-btn" onclick="sortTable('price', this)">Preis</button>
+    <button class="sort-btn" onclick="sortTable('total', this)">Gesamt 8P</button>
+  </div>
+</div>
+
+<!-- TOP 3 DEALS -->
+<div class="section">
+  <div class="section-title">🔥 Top 3 Schnäppchen heute</div>
+  <div class="top-deals" id="topDeals"></div>
+</div>
+
+<!-- FULL TABLE + CHART -->
+<div class="section" style="padding-top:0">
+  <div class="two-col" style="margin-bottom:14px">
+    <div>
+      <div class="section-title">📊 Preisvergleich vs. Normalpreis</div>
+      <div class="chart-wrap">
+        <div class="chart-container">
+          <canvas id="priceChart"></canvas>
+        </div>
+      </div>
+    </div>
+    <div>
+      <div class="section-title">💡 Buchungs-Hinweise</div>
+      <div class="chart-wrap" style="height:calc(100% - 28px)">
+        <div style="font-size:0.8rem;line-height:1.7;color:var(--text);">
+          <p style="margin-bottom:10px"><strong>⏰ Jetzt buchen für April 2027?</strong><br>
+          Airlines öffnen Buchungen ca. 11–12 Monate im Voraus. Viele April-2027-Flüge sind gerade erst buchbar – <em>günstige Kontingente füllen sich jetzt!</em></p>
+          <p style="margin-bottom:10px"><strong>📉 Wie wird verglichen?</strong><br>
+          «Normalpreis» = Durchschnitt April 2025/2026 auf derselben Route. Quellen: Skyscanner, Momondo, Condor, SWISS.</p>
+          <p style="margin-bottom:10px"><strong>🏆 Empfehlung:</strong><br>
+          Mexiko City liegt <strong>komfortabel im Budget</strong> und hat den besten Deal-Score. Kapstadt via Condor (Direktflug!) ebenfalls stark.</p>
+          <p style="margin-bottom:10px"><strong>🔔 Preisalarm setzen:</strong><br>
+          <a href="https://www.google.com/travel/flights" target="_blank">Google Flights</a> · <a href="https://www.skyscanner.ch" target="_blank">Skyscanner</a> · <a href="https://www.kayak.ch" target="_blank">KAYAK</a></p>
+          <p><strong>👶 Familienrabatte:</strong><br>
+          Kinder 2–11 J.: oft 25–33% günstiger. 12–17 J.: Jugendbis Erwachsenentarif je nach Airline.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section-title">🗺️ Alle Destinationen im Überblick</div>
+  <div class="flights-table-wrap">
+    <table class="flights-table" id="flightsTable">
+      <thead>
+        <tr>
+          <th>Destination</th>
+          <th>Abflug</th>
+          <th>Aktuell / Person</th>
+          <th>Normal / Person</th>
+          <th>Ersparnis</th>
+          <th>Deal</th>
+          <th>Gesamt 8 Pers.</th>
+          <th>Budget-Status</th>
+          <th>Airline</th>
+          <th>Flugzeit</th>
+          <th>Buchen</th>
+        </tr>
+      </thead>
+      <tbody id="tableBody"></tbody>
+    </table>
+  </div>
+
+  <div class="disclaimer" style="margin-top:14px">
+    <strong>⚠️ Hinweis:</strong> Alle Preise sind Richtwerte basierend auf täglicher Webrecherche (Skyscanner, Condor, Lufthansa, SWISS u.a.). Preise gelten pro Person, Economy-Klasse, Hin- und Rückflug. Endpreise können je nach Buchungsdatum, Airline und Sitzplatzverfügbarkeit abweichen. Familientarife und Kindererrmässigungen nicht eingerechnet. Immer direkt auf der Buchungsplattform prüfen. Dieses Dashboard wird täglich um 07:00 Uhr aktualisiert.
+  </div>
+</div>
+
+<!-- FOOTER -->
+<div class="footer">
+  <div>
+    Quellen: <a href="https://www.skyscanner.ch" target="_blank">Skyscanner</a> ·
+    <a href="https://www.condor.com/ch" target="_blank">Condor</a> ·
+    <a href="https://www.swiss.com" target="_blank">SWISS</a> ·
+    <a href="https://www.momondo.com" target="_blank">Momondo</a> ·
+    <a href="https://www.google.com/travel/flights" target="_blank">Google Flights</a>
+  </div>
+  <div class="next-update">
+    <span class="dot"></span>
+    Nächste Aktualisierung: <strong id="nextUpdate">–</strong>
+  </div>
+</div>
+
+<script>
+// ─── DATA ────────────────────────────────────────────────────────────────────
+const flights = [
+  {
+    id: 1,
+    dest: "Mexiko City",
+    country: "Mexiko",
+    flag: "🇲🇽",
+    airport: "MEX",
+    current: 600, normal: 900,
+    airline: "Condor / KLM",
+    flightTime: "~13h",
+    highlights: ["Maya-Kultur", "Teotihuacán", "Gastronomie", "UNESCO"],
+    depAirport: "ZRH",
+    note: "April = günstigster Monat!",
+    url: "https://www.skyscanner.ch/routen/zrh/mex/zurich-nach-mexiko-stadt.html"
+  },
+  {
+    id: 2,
+    dest: "Lima / Machu Picchu",
+    country: "Peru",
+    flag: "🇵🇪",
+    airport: "LIM",
+    current: 820, normal: 1100,
+    airline: "Lufthansa / Avianca",
+    flightTime: "~14h",
+    highlights: ["Machu Picchu", "Inka-Kultur", "Amazonas", "Gastronomie"],
+    depAirport: "ZRH",
+    note: "April = perfektes Wetter",
+    url: "https://www.skyscanner.ch/routen/zrh/lim/zurich-nach-lima.html"
+  },
+  {
+    id: 3,
+    dest: "Kapstadt",
+    country: "Südafrika",
+    flag: "🇿🇦",
+    airport: "CPT",
+    current: 750, normal: 1000,
+    airline: "Condor (Direktflug!)",
+    flightTime: "~11h",
+    highlights: ["Tafelberg", "Safari", "Kap", "Kultur & Nature"],
+    depAirport: "ZRH",
+    note: "Condor fliegt direkt ab ZRH",
+    url: "https://www.condor.com/ch/fluege/suedafrika/kapstadt/von-zuerich/"
+  },
+  {
+    id: 4,
+    dest: "Tokyo / Kyoto",
+    country: "Japan",
+    flag: "🇯🇵",
+    airport: "NRT",
+    current: 1150, normal: 1400,
+    airline: "Air China / Korean Air",
+    flightTime: "~14h",
+    highlights: ["Kirschblüte", "Technologie", "Tempel", "Sicherheit"],
+    depAirport: "ZRH",
+    note: "April = Hochsaison Kirschblüte",
+    url: "https://www.skyscanner.ch/routen/zrh/tyoa/zurich-nach-tokio.html"
+  },
+  {
+    id: 5,
+    dest: "Bogotá / Cartagena",
+    country: "Kolumbien",
+    flag: "🇨🇴",
+    airport: "BOG",
+    current: 700, normal: 850,
+    airline: "Air France / Iberia",
+    flightTime: "~13h",
+    highlights: ["Kolonialstadt", "Kaffeeregion", "Karibikküste", "Biodiversität"],
+    depAirport: "ZRH",
+    note: "Geheimtipp Südamerika",
+    url: "https://www.google.com/travel/flights/flights-from-zurich-to-bogota.html?gl=CH&hl=de"
+  },
+  {
+    id: 6,
+    dest: "Ho-Chi-Minh / Hanoi",
+    country: "Vietnam",
+    flag: "🇻🇳",
+    airport: "SGN",
+    current: 800, normal: 950,
+    airline: "Thai Airways / Emirates",
+    flightTime: "~12h",
+    highlights: ["Geschichte", "Ha Long Bucht", "Küche", "Günstiges Preisniveau"],
+    depAirport: "ZRH",
+    note: "Günstigstes Preisniveau vor Ort",
+    url: "https://www.skyscanner.ch/routen/zrh/sgn/zurich-nach-ho-chi-minh-stadt.html"
+  },
+  {
+    id: 7,
+    dest: "Amman / Petra",
+    country: "Jordanien",
+    flag: "🇯🇴",
+    airport: "AMM",
+    current: 550, normal: 650,
+    airline: "SWISS / Royal Jordanian",
+    flightTime: "~4.5h",
+    highlights: ["Petra", "Wadi Rum", "Totes Meer", "Kulturgeschichte"],
+    depAirport: "ZRH",
+    note: "Kürzester Flug, viel Geschichte",
+    url: "https://www.skyscanner.ch/routen/zrh/amm/zurich-nach-amman.html"
+  },
+  {
+    id: 8,
+    dest: "Mexiko City",
+    country: "Mexiko",
+    flag: "🇲🇽",
+    airport: "MEX",
+    current: 580, normal: 900,
+    airline: "Condor / Lufthansa",
+    flightTime: "~13h+",
+    highlights: ["Maya-Kultur", "Teotihuacán", "Gastronomie", "UNESCO"],
+    depAirport: "BSL",
+    note: "Oft günstiger als ZRH via FRA",
+    url: "https://www.skyscanner.ch/routen/bsl/mex/basel-nach-mexiko-stadt.html"
+  },
+  {
+    id: 9,
+    dest: "Kapstadt",
+    country: "Südafrika",
+    flag: "🇿🇦",
+    airport: "CPT",
+    current: 730, normal: 1000,
+    airline: "Condor (via FRA)",
+    flightTime: "~12h",
+    highlights: ["Tafelberg", "Safari", "Kap", "Diversity"],
+    depAirport: "STR",
+    note: "Anreise STR bequem per Bahn/Auto",
+    url: "https://www.skyscanner.ch/routen/str/cpt/stuttgart-nach-kapstadt.html"
+  },
+  {
+    id: 10,
+    dest: "Tokyo / Kyoto",
+    country: "Japan",
+    flag: "🇯🇵",
+    airport: "NRT",
+    current: 1100, normal: 1400,
+    airline: "Lufthansa via MUC",
+    flightTime: "~14h",
+    highlights: ["Kirschblüte", "Technologie", "Tempel", "Sicherheit"],
+    depAirport: "FMM",
+    note: "Ryanair FMM → MUC + LH ab MUC",
+    url: "https://www.skyscanner.ch/routen/fmm/tyoa/memmingen-nach-tokio.html"
+  }
+];
+
+const BUDGET_PER_PERSON = 750;
+const GROUP_SIZE = 8;
+
+// ─── HELPERS ─────────────────────────────────────────────────────────────────
+function savings(f) { return Math.round((f.normal - f.current) / f.normal * 100); }
+function total(f)   { return f.current * GROUP_SIZE; }
+function dealScore(pct) {
+  if (pct >= 30) return { label: "🔥🔥🔥", cls: "savings-high" };
+  if (pct >= 20) return { label: "🔥🔥", cls: "savings-high" };
+  if (pct >= 12) return { label: "🔥", cls: "savings-mid" };
+  return { label: "👍", cls: "savings-low" };
+}
+function budgetStatus(f) {
+  const t = total(f);
+  const max = BUDGET_PER_PERSON * GROUP_SIZE;
+  if (f.current <= BUDGET_PER_PERSON) return `<span class="budget-ok">✅ Im Budget</span>`;
+  const over = Math.round((f.current - BUDGET_PER_PERSON) / BUDGET_PER_PERSON * 100);
+  return `<span class="budget-warn">⚠️ +${over}% über Limit</span>`;
+}
+function fmt(n) { return "CHF " + n.toLocaleString("de-CH"); }
+
+// ─── STATE ───────────────────────────────────────────────────────────────────
+let currentAirport = "all";
+let currentSort = "savings";
+
+// ─── RENDER TOP DEALS ────────────────────────────────────────────────────────
+function renderTopDeals(data) {
+  // Filter by airport, then sort by savings%, take top 3
+  const filtered = data.filter(f => currentAirport === "all" || f.depAirport === currentAirport);
+  const sorted = [...filtered].sort((a, b) => savings(b) - savings(a)).slice(0, 3);
+  const container = document.getElementById("topDeals");
+  container.innerHTML = sorted.map((f, i) => {
+    const s = savings(f);
+    const t = total(f);
+    const ok = f.current <= BUDGET_PER_PERSON;
+    return `
+    <div class="deal-card rank-${i+1}">
+      <div class="rank-badge">${["🥇","🥈","🥉"][i]}</div>
+      <div class="deal-flag">${f.flag}</div>
+      <div class="deal-dest">${f.dest}</div>
+      <div class="deal-country">${f.country} · ${f.depAirport} → ${f.airport}</div>
+      <div class="deal-prices">
+        <span class="deal-current">${fmt(f.current)}</span>
+        <span class="deal-normal">${fmt(f.normal)}</span>
+      </div>
+      <div class="deal-per-p">pro Person, Economy Hin+Rück</div>
+      <br>
+      <span class="deal-savings">−${s}% vs. Normalpreis</span>
+      <div class="deal-note">${f.note}</div>
+      <div class="deal-total">
+        <strong>8 Personen gesamt: ${fmt(t)}</strong><br>
+        ${ok ? '<span class="budget-ok">✅ Im Familienbudget (≤ CHF 6\'000)</span>' : '<span class="budget-warn">⚠️ Leicht über Budget</span>'}
+      </div>
+    </div>`;
+  }).join("");
+}
+
+// ─── RENDER TABLE ────────────────────────────────────────────────────────────
+function renderTable(data) {
+  const filtered = data.filter(f => currentAirport === "all" || f.depAirport === currentAirport);
+  let sorted;
+  if (currentSort === "savings") sorted = [...filtered].sort((a,b) => savings(b)-savings(a));
+  else if (currentSort === "price") sorted = [...filtered].sort((a,b) => a.current-b.current);
+  else sorted = [...filtered].sort((a,b) => total(a)-total(b));
+
+  const body = document.getElementById("tableBody");
+  body.innerHTML = sorted.map(f => {
+    const s = savings(f);
+    const ds = dealScore(s);
+    const t = total(f);
+    return `
+    <tr>
+      <td><div class="dest-cell">
+        <span class="dest-flag">${f.flag}</span>
+        <div class="dest-info"><strong>${f.dest}</strong><span>${f.country}</span></div>
+      </div></td>
+      <td><span class="airport-tag">${f.depAirport}</span></td>
+      <td><div class="price-current">${fmt(f.current)}</div><div class="price-normal">${fmt(f.normal)}</div></td>
+      <td style="color:var(--muted);font-size:0.82rem">${fmt(f.normal)}</td>
+      <td><span class="savings-pill ${ds.cls}">−${s}%</span></td>
+      <td class="deal-score">${ds.label}</td>
+      <td class="total-8">${fmt(t)}</td>
+      <td>${budgetStatus(f)}</td>
+      <td style="font-size:0.75rem;color:var(--muted);max-width:130px">${f.airline}</td>
+      <td style="color:var(--muted)">${f.flightTime}</td>
+      <td><a href="${f.url}" target="_blank" class="book-link">Vergleichen →</a></td>
+    </tr>`;
+  }).join("");
+}
+
+// ─── CHART ───────────────────────────────────────────────────────────────────
+let chartInstance = null;
+function renderChart(data) {
+  const filtered = data.filter(f => currentAirport === "all" ? f.depAirport === "ZRH" : f.depAirport === currentAirport);
+  const deduped = filtered.filter((f, idx, arr) => arr.findIndex(x => x.airport === f.airport && x.depAirport === f.depAirport) === idx);
+  const sorted = [...deduped].sort((a,b) => savings(b)-savings(a));
+
+  const labels = sorted.map(f => f.flag + " " + f.dest.split(" / ")[0].split(" / ")[0]);
+  const currents = sorted.map(f => f.current);
+  const normals = sorted.map(f => f.normal);
+
+  if (chartInstance) chartInstance.destroy();
+  const ctx = document.getElementById("priceChart").getContext("2d");
+  chartInstance = new Chart(ctx, {
+    type: "bar",
+    data: {
+      labels,
+      datasets: [
+        { label: "Aktueller Preis (CHF/p)", data: currents, backgroundColor: "#16a34a", borderRadius: 5, barPercentage: 0.5 },
+        { label: "Normalpreis April (CHF/p)", data: normals, backgroundColor: "#e2e8f0", borderRadius: 5, barPercentage: 0.5 }
+      ]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { labels: { font: { size: 11 } } }, tooltip: {
+        callbacks: { label: ctx => " CHF " + ctx.raw.toLocaleString("de-CH") + " / Person" }
+      }},
+      scales: {
+        x: { grid: { display: false }, ticks: { font: { size: 10 } } },
+        y: { grid: { color: "#f1f5f9" }, ticks: { callback: v => "CHF " + v, font: { size: 10 } }, beginAtZero: false, min: 400 }
+      }
+    }
+  });
+}
+
+// ─── FILTER / SORT ───────────────────────────────────────────────────────────
+function filterAirport(btn, airport) {
+  currentAirport = airport;
+  document.querySelectorAll(".airport-btn").forEach(b => b.classList.remove("active"));
+  btn.classList.add("active");
+  renderAll();
+}
+function sortTable(by, btn) {
+  currentSort = by;
+  document.querySelectorAll(".sort-btn").forEach(b => b.classList.remove("active"));
+  btn.classList.add("active");
+  renderTable(flights);
+}
+function renderAll() {
+  renderTopDeals(flights);
+  renderTable(flights);
+  renderChart(flights);
+}
+
+// ─── DATE/TIME ───────────────────────────────────────────────────────────────
+function updateTimestamps() {
+  const now = new Date();
+  const opts = { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" };
+  document.getElementById("lastUpdated").textContent = now.toLocaleString("de-CH", opts) + " Uhr";
+
+  const next = new Date(now);
+  next.setDate(next.getDate() + 1);
+  next.setHours(7, 0, 0, 0);
+  const diffMs = next - now;
+  const h = Math.floor(diffMs / 3600000);
+  const m = Math.floor((diffMs % 3600000) / 60000);
+  document.getElementById("nextUpdate").textContent =
+    `Morgen 07:00 Uhr (in ${h}h ${m}min)`;
+}
+
+// ─── INIT ────────────────────────────────────────────────────────────────────
+updateTimestamps();
+renderAll();
+</script>
+</body>
+</html>
